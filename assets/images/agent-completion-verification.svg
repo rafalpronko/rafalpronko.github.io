@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-labelledby="t d">
+  <title id="t">Trusting an acknowledgment versus verifying the change</title>
+  <desc id="d">Top lane: the agent calls a tool, receives ok, and reports done. Bottom lane: the agent records the target and base revision, writes with a precondition and an operation id, reads from a source that reflects committed state within a bounded budget, and classifies what it observed. Verdicts: confirmed, unattributed match, conflicting change, collateral change, identity mismatch, precondition failed, contradicted, not observed. A timeout gives no reply at all, so whether the write ran is unknown.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .h { font: 700 26px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .lane { font: 700 17px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .t { font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .s { font: 400 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .m { font: 400 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0f172a; }
+      .box { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
+      .bad { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.5; }
+      .good { fill: #f0fdf4; stroke: #16a34a; stroke-width: 1.5; }
+      .warn { fill: #fffbeb; stroke: #d97706; stroke-width: 1.5; }
+      .info { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.5; }
+      .line { stroke: #475569; stroke-width: 1.8; fill: none; marker-end: url(#arrow); }
+      .sep { stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 6 6; }
+    </style>
+  </defs>
+  <rect class="bg" x="0" y="0" width="1200" height="760"/>
+  <text class="h" x="40" y="52">Your agent says “done”. Did anything actually change?</text>
+
+  <!-- Naive lane -->
+  <text class="lane" x="40" y="102">Naive: trust the acknowledgment</text>
+  <rect class="box" x="40" y="120" width="220" height="70" rx="10"/>
+  <text class="t" x="60" y="150">Agent calls tool</text>
+  <text class="m" x="60" y="174">set plan=pro, user-42</text>
+  <path class="line" d="M260,155 H330"/>
+  <rect class="box" x="335" y="120" width="220" height="70" rx="10"/>
+  <text class="t" x="355" y="150">Tool returns</text>
+  <text class="m" x="355" y="174">{"status": "ok"}</text>
+  <path class="line" d="M555,155 H625"/>
+  <rect class="bad" x="630" y="120" width="220" height="70" rx="10"/>
+  <text class="t" x="650" y="150">Agent reports “done”</text>
+  <text class="s" x="650" y="174">no observation of state</text>
+  <rect class="warn" x="880" y="106" width="280" height="102" rx="10"/>
+  <text class="t" x="896" y="130">An “ok” can hide:</text>
+  <text class="s" x="896" y="150">withheld write · wrong target</text>
+  <text class="s" x="896" y="168">202 not yet applied · stale read path</text>
+  <text class="t" x="896" y="196">No reply (timeout): did it run?</text>
+
+  <line class="sep" x1="40" y1="228" x2="1160" y2="228"/>
+
+  <!-- Verified lane -->
+  <text class="lane" x="40" y="268">Verified: check the target, the postcondition and who wrote it</text>
+
+  <rect class="info" x="40" y="290" width="250" height="120" rx="10"/>
+  <text class="t" x="58" y="318">1. Record intent first</text>
+  <text class="s" x="58" y="342">target: user-42</text>
+  <text class="s" x="58" y="362">expected value: pro</text>
+  <text class="s" x="58" y="382">base revision (fresh read): 7</text>
+  <text class="s" x="58" y="402">neighbours that must not change</text>
+  <path class="line" d="M290,350 H330"/>
+
+  <rect class="info" x="335" y="290" width="250" height="120" rx="10"/>
+  <text class="t" x="353" y="318">2. Write with guards</text>
+  <text class="s" x="353" y="342">precondition: if revision = 7</text>
+  <text class="s" x="353" y="362">  (cf. HTTP If-Match)</text>
+  <text class="s" x="353" y="382">stable operation id op-1</text>
+  <text class="s" x="353" y="402">  (retry only with the same id)</text>
+  <path class="line" d="M585,350 H625"/>
+
+  <rect class="info" x="630" y="290" width="250" height="120" rx="10"/>
+  <text class="t" x="648" y="318">3. Read, bounded</text>
+  <text class="s" x="648" y="342">a path that reflects committed</text>
+  <text class="s" x="648" y="362">state, not any cached GET</text>
+  <text class="s" x="648" y="382">poll every Δt until deadline</text>
+  <text class="s" x="648" y="402">ignore revision ≤ 7 (stale)</text>
+  <path class="line" d="M880,350 H920"/>
+
+  <rect class="info" x="925" y="290" width="235" height="120" rx="10"/>
+  <text class="t" x="943" y="318">4. Classify snapshot</text>
+  <text class="s" x="943" y="342">right record, revision &gt; base?</text>
+  <text class="s" x="943" y="362">written by op-1?</text>
+  <text class="s" x="943" y="382">value = expected?</text>
+  <text class="s" x="943" y="402">watched records unchanged?</text>
+
+  <path class="line" d="M1042,410 V450"/>
+
+  <!-- Verdicts -->
+  <text class="lane" x="40" y="478">Verdicts: what was observed, not what caused it</text>
+  <rect class="good" x="40" y="496" width="270" height="62" rx="10"/>
+  <text class="t" x="56" y="522">confirmed</text>
+  <text class="s" x="56" y="544">last write ours, intended value</text>
+
+  <rect class="warn" x="325" y="496" width="270" height="62" rx="10"/>
+  <text class="t" x="341" y="522">unattributed match</text>
+  <text class="s" x="341" y="544">right value, last write not ours</text>
+
+  <rect class="warn" x="610" y="496" width="270" height="62" rx="10"/>
+  <text class="t" x="626" y="522">not observed (unknown)</text>
+  <text class="s" x="626" y="544">budget spent; report the op id</text>
+
+  <rect class="bad" x="895" y="496" width="265" height="62" rx="10"/>
+  <text class="t" x="911" y="522">collateral change</text>
+  <text class="s" x="911" y="544">a watched record moved: escalate</text>
+
+  <rect class="bad" x="40" y="572" width="270" height="62" rx="10"/>
+  <text class="t" x="56" y="598">conflicting change</text>
+  <text class="s" x="56" y="620">other value, last write not ours</text>
+
+  <rect class="bad" x="325" y="572" width="270" height="62" rx="10"/>
+  <text class="t" x="341" y="598">precondition failed</text>
+  <text class="s" x="341" y="620">record moved; re-read, do not retry</text>
+
+  <rect class="bad" x="610" y="572" width="270" height="62" rx="10"/>
+  <text class="t" x="626" y="598">contradicted</text>
+  <text class="s" x="626" y="620">last write ours, wrong value</text>
+
+  <rect class="bad" x="895" y="572" width="265" height="62" rx="10"/>
+  <text class="t" x="911" y="598">identity mismatch</text>
+  <text class="s" x="911" y="620">read returned another record</text>
+
+  <rect class="box" x="40" y="656" width="1120" height="76" rx="10"/>
+  <text class="t" x="56" y="682">Scope of a “confirmed” verdict</text>
+  <text class="s" x="56" y="704">One point in time, one read path you chose to trust, only the records you watched, each read once in turn.</text>
+  <text class="s" x="56" y="722">Reading back from the same service does not prove that service is honest; it detects inconsistencies.</text>
+</svg>

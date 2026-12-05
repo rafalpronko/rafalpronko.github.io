@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" width="960" height="660" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="title">One agent or many: what the simulator models</title>
+  <desc id="desc">Two arms run the same task under the same total budget and the same per-agent context limit. Left, one agent reads the spec once and does parts a to d in dependency order, seeing its own decisions; its effort is S plus the work of all parts, and its risk is that one context must hold everything. Right, an orchestrator reads the spec and plans, four workers each read the spec again and do one part, an unpinned decision between parts must either be guessed or wait for a handoff, and in this simulator a staged worker waits for the whole previous wave of workers, not only for its producer, and the orchestrator merges each result; effort is S plus P plus n times S plus the work plus n times M plus H per handoff. A bottom band lists four things to separate in any comparison: architecture, execution concurrency, budget and model capability. A footer defines success as every part delivered and every consumer using the decision its producer made. All quantities are simulated units, not measured tokens or time.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="660" fill="#ffffff"/>
+
+  <text x="480" y="36" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">One agent or many: what the simulator models</text>
+  <text x="480" y="60" text-anchor="middle" font-size="14" fill="#334155">Same task, same total budget, same per-agent context limit. All quantities are simulated units.</text>
+
+  <!-- Left panel: one agent -->
+  <rect x="24" y="80" width="432" height="320" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="44" y="108" font-size="17" font-weight="700" fill="#0f172a">One agent</text>
+
+  <rect x="44" y="124" width="392" height="40" rx="6" fill="#ffffff" stroke="#475569"/>
+  <text x="240" y="149" text-anchor="middle" font-size="14" fill="#0f172a">Reads the shared spec once (S)</text>
+
+  <g font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">
+    <rect x="52" y="196" width="64" height="44" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="84" y="223">a</text>
+    <rect x="156" y="196" width="64" height="44" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="188" y="223">b</text>
+    <rect x="260" y="196" width="64" height="44" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="292" y="223">c</text>
+    <rect x="364" y="196" width="64" height="44" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="396" y="223">d</text>
+  </g>
+  <g stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)">
+    <line x1="240" y1="164" x2="240" y2="186"/>
+    <line x1="116" y1="218" x2="152" y2="218"/>
+    <line x1="220" y1="218" x2="256" y2="218"/>
+    <line x1="324" y1="218" x2="360" y2="218"/>
+  </g>
+  <text x="240" y="264" text-anchor="middle" font-size="13" fill="#334155">Parts in dependency order; it sees its own decisions</text>
+
+  <text x="44" y="300" font-size="14" font-weight="700" fill="#0f172a">Effort = S + Σ work</text>
+  <text x="44" y="326" font-size="13" fill="#334155">Fewer moving parts: no plan, merge or handoffs.</text>
+  <text x="44" y="356" font-size="13" fill="#7f1d1d">Risk: one context must hold the spec and the</text>
+  <text x="44" y="374" font-size="13" fill="#7f1d1d">output of every part (context_overflow).</text>
+
+  <!-- Right panel: orchestrator + workers -->
+  <rect x="480" y="80" width="456" height="320" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="500" y="108" font-size="17" font-weight="700" fill="#0f172a">Orchestrator + one worker per part</text>
+
+  <rect x="500" y="124" width="416" height="40" rx="6" fill="#ffffff" stroke="#475569"/>
+  <text x="708" y="149" text-anchor="middle" font-size="14" fill="#0f172a">Orchestrator: reads spec (S), plans (P)</text>
+
+  <g text-anchor="middle">
+    <rect x="504" y="196" width="94" height="44" rx="6" fill="#dcfce7" stroke="#15803d"/>
+    <text x="551" y="214" font-size="15" font-weight="700" fill="#0f172a">a</text>
+    <text x="551" y="232" font-size="12" fill="#334155">reads S again</text>
+    <rect x="608" y="196" width="94" height="44" rx="6" fill="#dcfce7" stroke="#15803d"/>
+    <text x="655" y="214" font-size="15" font-weight="700" fill="#0f172a">b</text>
+    <text x="655" y="232" font-size="12" fill="#334155">reads S again</text>
+    <rect x="712" y="196" width="94" height="44" rx="6" fill="#dcfce7" stroke="#15803d"/>
+    <text x="759" y="214" font-size="15" font-weight="700" fill="#0f172a">c</text>
+    <text x="759" y="232" font-size="12" fill="#334155">reads S again</text>
+    <rect x="816" y="196" width="94" height="44" rx="6" fill="#dcfce7" stroke="#15803d"/>
+    <text x="863" y="214" font-size="15" font-weight="700" fill="#0f172a">d</text>
+    <text x="863" y="232" font-size="12" fill="#334155">reads S again</text>
+  </g>
+  <g stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)">
+    <line x1="560" y1="164" x2="551" y2="192"/>
+    <line x1="660" y1="164" x2="655" y2="192"/>
+    <line x1="756" y1="164" x2="759" y2="192"/>
+    <line x1="856" y1="164" x2="863" y2="192"/>
+  </g>
+  <path d="M551,242 C551,268 655,268 655,248" fill="none" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-warn)"/>
+  <text x="708" y="286" text-anchor="middle" font-size="12" fill="#92400e">unpinned decision: wait for whole prior wave + handoff (H), or guess</text>
+
+  <text x="500" y="308" font-size="14" font-weight="700" fill="#0f172a">Effort = S + P + n·S + Σ work + n·M + H·handoffs</text>
+  <text x="500" y="330" font-size="13" fill="#334155">Orchestrator merges each result (M per worker).</text>
+  <text x="500" y="356" font-size="13" fill="#7f1d1d">Risk: duplicated spec, coordination effort, and</text>
+  <text x="500" y="374" font-size="13" fill="#7f1d1d">decisions made in separate contexts.</text>
+
+  <!-- Bottom band: what to separate -->
+  <text x="24" y="436" font-size="16" font-weight="700" fill="#0f172a">Keep these four apart when you compare the arms</text>
+  <g font-size="13" fill="#334155">
+    <rect x="24" y="450" width="216" height="128" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="38" y="474" font-size="14" font-weight="700" fill="#0f172a">Architecture</text>
+    <text x="38" y="496">One agent or a split.</text>
+    <text x="38" y="514">This is the variable under</text>
+    <text x="38" y="532">test.</text>
+
+    <rect x="252" y="450" width="216" height="128" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="266" y="474" font-size="14" font-weight="700" fill="#0f172a">Execution concurrency</text>
+    <text x="266" y="496">How many agents run at once</text>
+    <text x="266" y="514">(slots). In this model a split</text>
+    <text x="266" y="532">on one slot is slower than</text>
+    <text x="266" y="550">one agent.</text>
+
+    <rect x="480" y="450" width="216" height="128" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="494" y="474" font-size="14" font-weight="700" fill="#0f172a">Budget</text>
+    <text x="494" y="496">One total budget per arm.</text>
+    <text x="494" y="514">A cap per agent lets a team</text>
+    <text x="494" y="532">spend more and still look</text>
+    <text x="494" y="550">"equal".</text>
+
+    <rect x="708" y="450" width="228" height="128" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="722" y="474" font-size="14" font-weight="700" fill="#0f172a">Model capability</text>
+    <text x="722" y="496">Held fixed and deterministic</text>
+    <text x="722" y="514">in the simulator. Real models</text>
+    <text x="722" y="532">vary run to run: measure with</text>
+    <text x="722" y="550">repeated, paired runs.</text>
+  </g>
+
+  <text x="480" y="612" text-anchor="middle" font-size="13" fill="#0f172a">Validator: success = every part delivered and every consumer used the decision its producer made.</text>
+  <text x="480" y="636" text-anchor="middle" font-size="12" fill="#475569">S spec, P plan, M merge per worker, H handoff, n workers: simulated units of a toy model, not tokens or seconds.</text>
+</svg>
