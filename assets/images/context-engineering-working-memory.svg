@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="t d">
+  <title id="t">Three ways to build an agent's working context from the same history</title>
+  <desc id="d">One raw event history feeds three context builders. Complete history passes every event and can exceed the token budget. Lossy compaction keeps a short summary plus recent events; it can evict an early constraint and can relabel an untrusted claim as trusted. Just-in-time retrieval keeps recent events plus a few search hits; it can read a stale index or miss a key crowded out by noise. All three contexts go to the same fixed decision function, which is a deterministic stand-in and not a language model. Below, a durable state store outside the prompt, recommended but not implemented in this demo, holds provenance, version and time, trust, permissions, the current goal, constraints, unresolved items and retrieval handles; permissions are enforced by tools, not by the prompt.</desc>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: #1f2933; }
+    .h { font-size: 17px; font-weight: 700; }
+    .s { font-size: 13px; }
+    .m { font-size: 12.5px; fill: #52606d; }
+    .f { font-size: 12.5px; fill: #9b2c2c; }
+    .box { fill: #ffffff; stroke: #3e4c59; stroke-width: 1.5; rx: 8; }
+    .src { fill: #e6f0ff; stroke: #2a4d8f; stroke-width: 1.5; }
+    .arm { fill: #f7f9fb; stroke: #3e4c59; stroke-width: 1.5; }
+    .rdr { fill: #fff8e6; stroke: #8a6100; stroke-width: 1.5; }
+    .st { fill: #eef8f0; stroke: #2f6b3a; stroke-width: 1.5; }
+    .ln { stroke: #3e4c59; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+    .dash { stroke: #2f6b3a; stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; marker-end: url(#g); }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6b3a"/></marker>
+  </defs>
+  <rect width="960" height="620" fill="#fcfcfd"/>
+
+  <rect x="20" y="150" width="170" height="130" rx="8" class="src"/>
+  <text x="105" y="180" text-anchor="middle" class="h">Same raw history</text>
+  <text x="105" y="204" text-anchor="middle" class="s">decisions, updates,</text>
+  <text x="105" y="222" text-anchor="middle" class="s">retractions, constraints,</text>
+  <text x="105" y="240" text-anchor="middle" class="s">tool logs, chatter,</text>
+  <text x="105" y="258" text-anchor="middle" class="s">untrusted web text</text>
+
+  <path d="M190,190 C230,190 230,70 262,70" class="ln"/>
+  <path d="M190,215 L262,215" class="ln"/>
+  <path d="M190,240 C230,240 230,360 262,360" class="ln"/>
+
+  <rect x="265" y="20" width="400" height="105" rx="8" class="arm"/>
+  <text x="280" y="46" class="h">Complete history</text>
+  <text x="280" y="68" class="s">every event, verbatim, with turn, source and trust</text>
+  <text x="280" y="92" class="f">fails when: prompt exceeds the token budget</text>
+  <text x="280" y="111" class="m">prompt grows with every event</text>
+
+  <rect x="265" y="160" width="400" height="115" rx="8" class="arm"/>
+  <text x="280" y="186" class="h">Lossy compaction</text>
+  <text x="280" y="208" class="s">short summary of older events + recent raw tail</text>
+  <text x="280" y="232" class="f">fails when: an early constraint is evicted;</text>
+  <text x="280" y="250" class="f">an untrusted claim is summarised as trusted</text>
+  <text x="280" y="268" class="m">summarising cost is paid outside the prompt</text>
+
+  <rect x="265" y="305" width="400" height="115" rx="8" class="arm"/>
+  <text x="280" y="331" class="h">Just-in-time retrieval</text>
+  <text x="280" y="353" class="s">recent raw tail + top-k hits from a search index</text>
+  <text x="280" y="377" class="f">fails when: the index is stale;</text>
+  <text x="280" y="395" class="f">noise mentioning the key crowds out the decision</text>
+  <text x="280" y="413" class="m">index can lag behind the history</text>
+
+  <path d="M665,72 C700,72 700,205 728,205" class="ln"/>
+  <path d="M665,218 L728,218" class="ln"/>
+  <path d="M665,362 C700,362 700,232 728,232" class="ln"/>
+
+  <rect x="730" y="150" width="210" height="135" rx="8" class="rdr"/>
+  <text x="835" y="178" text-anchor="middle" class="h">Same fixed reader</text>
+  <text x="835" y="200" text-anchor="middle" class="s">deterministic function,</text>
+  <text x="835" y="218" text-anchor="middle" class="s">not a language model</text>
+  <text x="835" y="244" text-anchor="middle" class="m">success / wrong /</text>
+  <text x="835" y="262" text-anchor="middle" class="m">ambiguous / missing /</text>
+  <text x="835" y="280" text-anchor="middle" class="m">over budget</text>
+
+  <rect x="20" y="455" width="920" height="145" rx="8" class="st"/>
+  <text x="40" y="482" class="h">Recommended: durable state outside the prompt <tspan class="f">(not implemented in this demo)</tspan></text>
+  <text x="40" y="508" class="s">provenance: who said it, from which tool or document</text>
+  <text x="40" y="528" class="s">version and time: which claim supersedes which</text>
+  <text x="40" y="548" class="s">trust level of every source</text>
+  <text x="40" y="568" class="s">current goal and hard constraints</text>
+  <text x="490" y="508" class="s">unresolved items: retracted or open decisions</text>
+  <text x="490" y="528" class="s">retrieval handles: ids, paths, stored queries</text>
+  <text x="490" y="548" class="s">permissions: enforced by tools and services,</text>
+  <text x="490" y="568" class="s">never by text in the prompt</text>
+  <text x="40" y="590" class="m">The agent loads what it needs by handle. The prompt is a view of this state, rebuilt per step; it is not the record and not a permission boundary.</text>
+
+  <path d="M465,455 L465,428" class="dash"/>
+</svg>

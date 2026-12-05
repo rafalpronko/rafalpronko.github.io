@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" width="1200" height="820" role="img" aria-labelledby="t d">
+  <title id="t">When should a RAG system refuse to answer? Score-only gate versus evidence-aware gate</title>
+  <desc id="d">Top lane: a score-only gate answers whenever the best retrieval score clears a threshold, citing the top chunk, and reports a failed retrieval call as nothing found. Bottom lane, a conceptual flow: an evidence-aware gate runs checks in order and the first that fires decides, except that an answer stays provisional until its citations are verified. Request not authorized gives an authorization denial, which belongs before retrieval. A failed retrieval call gives a retryable tool error, never a not-found answer. Only permitted, current chunks are kept; in the demo, restricted chunks are removed from an already assembled observation, so they produce the same reply as missing evidence, and superseded versions do not count. Two matching entities without a hint give a clarifying question. Support plus contradiction gives an abstention with escalation. No entailed subclaim gives an abstention, because evidence absence is not evidence of absence. Some or all subclaims entailed give a draft partial answer or answer; citations are then checked after generation, and only that check makes it final, partial, or an abstention. Thresholds come from a calibration split; there is no universal value, and the demo's binomial bound is nominal, not certified. In the synthetic, development-exposed demo, the score-only baseline threshold was chosen for at least the evidence-aware gate's calibration coverage (90 of 360 versus 73 of 360 calibration cases answered); on the test split 78 of 86 score-only answers were wrong versus 2 of 76 evidence-aware answers.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .h { font: 700 26px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .lane { font: 700 17px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .t { font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .s { font: 400 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .m { font: 400 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0f172a; }
+      .box { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
+      .bad { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.5; }
+      .good { fill: #f0fdf4; stroke: #16a34a; stroke-width: 1.5; }
+      .warn { fill: #fffbeb; stroke: #d97706; stroke-width: 1.5; }
+      .info { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.5; }
+      .deny { fill: #f5f3ff; stroke: #7c3aed; stroke-width: 1.5; }
+      .line { stroke: #475569; stroke-width: 1.8; fill: none; marker-end: url(#arrow); }
+      .flow { stroke: #94a3b8; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+      .sep { stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 6 6; }
+    </style>
+  </defs>
+  <rect class="bg" x="0" y="0" width="1200" height="820"/>
+  <text class="h" x="40" y="50">When should a RAG system refuse to answer?</text>
+  <text class="s" x="40" y="76">Conceptual flow. Same retrieved chunks, two decision rules; in the demo, request authorization and an ACL filter run before both.</text>
+
+  <!-- Score-only lane -->
+  <text class="lane" x="40" y="116">Score-only gate</text>
+  <rect class="box" x="40" y="130" width="300" height="64" rx="10"/>
+  <text class="t" x="60" y="157">best retrieval score ≥ t ?</text>
+  <text class="m" x="60" y="180">max(chunk.score)</text>
+  <path class="line" d="M340,150 H400"/>
+  <text class="s" x="350" y="142">yes</text>
+  <rect class="bad" x="405" y="122" width="350" height="50" rx="10"/>
+  <text class="t" x="422" y="144">ANSWER, cite the top chunk</text>
+  <text class="s" x="422" y="163">which may be a distractor, stale, or another entity</text>
+  <path class="line" d="M340,180 H400"/>
+  <text class="s" x="350" y="196">no</text>
+  <rect class="bad" x="405" y="178" width="350" height="44" rx="10"/>
+  <text class="t" x="422" y="205">“Not found”, even after a timeout</text>
+  <rect class="warn" x="790" y="116" width="370" height="120" rx="10"/>
+  <text class="t" x="808" y="140">Synthetic demo, test split (360 cases)</text>
+  <text class="s" x="808" y="159">Baseline t: calibration coverage ≥ 73/360</text>
+  <text class="s" x="808" y="176">(score-only answered 90/360 there).</text>
+  <text class="s" x="808" y="193">Test: 78 of 86 score-only answers wrong,</text>
+  <text class="s" x="808" y="210">2 of 76 evidence-aware answers wrong.</text>
+  <text class="s" x="808" y="227">Invented data, dev-exposed; not a benchmark.</text>
+
+  <line class="sep" x1="40" y1="244" x2="1160" y2="244"/>
+
+  <!-- Evidence-aware lane -->
+  <text class="lane" x="40" y="276">Evidence-aware gate (conceptual): checks in order, the first that fires decides</text>
+  <text class="s" x="40" y="298">check</text>
+  <text class="s" x="525" y="298">decision</text>
+  <text class="s" x="840" y="298">why it is a different decision</text>
+
+  <!-- row 1 -->
+  <rect class="box" x="40" y="308" width="430" height="46" rx="10"/>
+  <text class="t" x="58" y="337">Request authorized for this collection?</text>
+  <path class="line" d="M470,331 H515"/>
+  <text class="s" x="478" y="323">no</text>
+  <rect class="deny" x="520" y="308" width="290" height="46" rx="10"/>
+  <text class="t" x="538" y="337">DENY (authorization)</text>
+  <text class="s" x="840" y="327">Belongs before retrieval. Not an abstention</text>
+  <text class="s" x="840" y="345">and not a safety-policy refusal.</text>
+  <path class="flow" d="M255,354 V366"/>
+
+  <!-- row 2 -->
+  <rect class="box" x="40" y="368" width="430" height="46" rx="10"/>
+  <text class="t" x="58" y="397">Retrieval call succeeded?</text>
+  <path class="line" d="M470,391 H515"/>
+  <text class="s" x="478" y="383">no</text>
+  <rect class="warn" x="520" y="368" width="290" height="46" rx="10"/>
+  <text class="t" x="538" y="397">ERROR (tool failure, retry)</text>
+  <text class="s" x="840" y="387">We did not look, so we cannot say</text>
+  <text class="s" x="840" y="405">“nothing found”.</text>
+  <path class="flow" d="M255,414 V426"/>
+
+  <!-- row 3 -->
+  <rect class="info" x="40" y="428" width="430" height="46" rx="10"/>
+  <text class="t" x="58" y="457">Keep permitted, current chunks only</text>
+  <text class="s" x="538" y="457">filter, no decision</text>
+  <text class="s" x="840" y="447">Restricted chunks: same reply as missing.</text>
+  <text class="s" x="840" y="465">Superseded versions are not support.</text>
+  <path class="flow" d="M255,474 V486"/>
+
+  <!-- row 4 -->
+  <rect class="box" x="40" y="488" width="430" height="46" rx="10"/>
+  <text class="t" x="58" y="517">Support from two entities, no hint?</text>
+  <path class="line" d="M470,511 H515"/>
+  <text class="s" x="478" y="503">yes</text>
+  <rect class="info" x="520" y="488" width="290" height="46" rx="10"/>
+  <text class="t" x="538" y="517">CLARIFY</text>
+  <text class="s" x="840" y="507">The question is underspecified; the</text>
+  <text class="s" x="840" y="525">evidence is fine.</text>
+  <path class="flow" d="M255,534 V546"/>
+
+  <!-- row 5 -->
+  <rect class="box" x="40" y="548" width="430" height="46" rx="10"/>
+  <text class="t" x="58" y="577">Support and contradiction for a subclaim?</text>
+  <path class="line" d="M470,571 H515"/>
+  <text class="s" x="478" y="563">yes</text>
+  <rect class="warn" x="520" y="548" width="290" height="46" rx="10"/>
+  <text class="t" x="538" y="577">ABSTAIN + escalate</text>
+  <text class="s" x="840" y="567">Sources disagree. Someone who owns the</text>
+  <text class="s" x="840" y="585">documents has to resolve it.</text>
+  <path class="flow" d="M255,594 V606"/>
+
+  <!-- row 6 -->
+  <rect class="box" x="40" y="608" width="430" height="46" rx="10"/>
+  <text class="t" x="58" y="630">No subclaim entailed at τ?</text>
+  <text class="m" x="58" y="647">entailment[subclaim] ≥ τ</text>
+  <path class="line" d="M470,631 H515"/>
+  <text class="s" x="478" y="623">yes</text>
+  <rect class="warn" x="520" y="608" width="290" height="46" rx="10"/>
+  <text class="t" x="538" y="637">ABSTAIN</text>
+  <text class="s" x="840" y="627">Evidence absent ≠ evidence of absence.</text>
+  <text class="s" x="840" y="645">“No” needs a source that says no.</text>
+  <path class="flow" d="M255,654 V666"/>
+
+  <!-- row 7 -->
+  <rect class="box" x="40" y="668" width="430" height="46" rx="10"/>
+  <text class="t" x="58" y="697">Some subclaims entailed / all entailed</text>
+  <path class="line" d="M470,691 H515"/>
+  <rect class="good" x="520" y="668" width="290" height="46" rx="10"/>
+  <text class="t" x="538" y="697">DRAFT partial / full answer</text>
+  <text class="s" x="840" y="687">Provisional: not final until the citation</text>
+  <text class="s" x="840" y="705">check below has run.</text>
+  <path class="flow" d="M255,714 V726"/>
+
+  <!-- row 8 -->
+  <rect class="good" x="40" y="728" width="430" height="46" rx="10"/>
+  <text class="t" x="58" y="757">Check citations after generation</text>
+  <text class="s" x="538" y="749">final: ANSWER / PARTIAL /</text>
+  <text class="s" x="538" y="766">ABSTAIN; re-cite or drop claims</text>
+  <text class="s" x="840" y="747">Each sentence must be entailed by the</text>
+  <text class="s" x="840" y="765">passage it cites. Partial answers name gaps.</text>
+
+  <text class="s" x="40" y="804">t and τ are picked from calibration-split counts only (nominal binomial screen, not a certified bound). There is no universal value.</text>
+</svg>

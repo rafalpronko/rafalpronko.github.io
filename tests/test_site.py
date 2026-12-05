@@ -76,6 +76,12 @@ POSTS = {
     "2024-10-10-document-system-end-to-end.md": ("/blog/document-system-end-to-end/", "A document system end to end: ingestion, search, API and evaluation"),
     # Data = faktyczny dzień przygotowania: Jev jest publicznie udokumentowany dopiero od 2026 r.
     "2026-10-12-model-routing-jev.md": ("/blog/model-routing-jev/", "Model routing with Jev: allowlists, capability guards, and rollback"),
+    # Data = faktyczny dzień publikacji (2026-12-05); wcześniejsze terminy z planu nie były datami publikacji.
+    "2026-12-05-your-agent-says-done.md": ("/blog/your-agent-says-done/", "Your agent says “done”. Did anything actually change?"),
+    "2026-12-05-context-engineering-agent-working-memory.md": ("/blog/context-engineering-agent-working-memory/", "Context engineering: what deserves a place in an agent's working memory?"),
+    "2026-12-05-one-agent-or-many.md": ("/blog/one-agent-or-many/", "One agent or many? A controlled experiment in task decomposition"),
+    "2026-12-05-secrets-in-tool-output.md": ("/blog/secrets-in-tool-output/", "Secrets in tool output: redact before the model sees them"),
+    "2026-12-05-rag-refuse-to-answer.md": ("/blog/rag-refuse-to-answer/", "When should a RAG system refuse to answer?"),
 }
 # Wpisy bez nagłówka H1 w treści — tytuł renderuje layout post.html (zrecenzowanej treści nie zmieniamy).
 TITLE_FROM_LAYOUT = {
